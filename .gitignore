@@ -1,4 +1,17 @@
-.venv/
+# Python
 __pycache__/
+*.pyc
+.venv/
+venv/
+
+# Jupyter
 .ipynb_checkpoints/
+
+# OS / editor
 .DS_Store
+.idea/
+.vscode/
+
+# Data: the raw dataset and the cleaned file (re-created by notebook 02) are
+# large, so they are not tracked. Delete these two lines if you want them in Git.
+data/*.csv
