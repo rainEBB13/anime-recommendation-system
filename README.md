@@ -13,7 +13,7 @@ Given anime metadata and historical user ratings, recommend anime that a user is
 | 1 | Exploratory data analysis | Done: `notebooks/01_eda.ipynb` |
 | 2 | Data cleaning | Done: `notebooks/02_data_cleaning.ipynb` |
 | 3 | Genre-only content-based baseline | Done: `notebooks/03_content_based.ipynb` |
-| 4 | Synopsis / NLP content-based model | Next |
+| 4 | Synopsis / NLP content-based model | TF-IDF experiment done (in `03_content_based.ipynb`); combining with genre is the next hypothesis |
 | 5 | Collaborative filtering | Planned |
 | 6 | Matrix factorization | Planned |
 | 7 | Hybrid recommender / cold-start analysis | Planned |
@@ -52,4 +52,6 @@ The notebooks use relative paths such as `../data/`, so launch Jupyter from the 
 ## Findings So Far
 
 - Missing values in the raw data are stored as the text `"UNKNOWN"`, not as NaN (about 20% of anime have no genres, about 37% have no score).
-- The genre-only baseline finds anime with overlapping genre labels, but ~20,000 anime share only ~1,000 distinct genre vectors. Many anime tie at similarity 1.0 despite having very different stories, which motivates adding synopsis information next.
+- The genre-only baseline finds anime with overlapping genre labels, but ~20,000 anime share only ~1,000 distinct genre vectors. Many anime tie at similarity 1.0 despite having very different stories.
+- A synopsis-only TF-IDF experiment captures story vocabulary, but it measures shared *words*, not meaning, and can be fooled by coincidental overlap (e.g. the word "light"). About 18% of anime also have only a placeholder synopsis.
+- Next hypothesis: does combining genre similarity with synopsis similarity beat either signal alone?
