@@ -1,57 +1,66 @@
 # Anime Recommendation System
 
-## Problem Statement
+## Status: V1 Content-Based Recommender COMPLETE
 
-Given anime metadata and historical user ratings, recommend anime that a user is likely to watch next. We compare non-personalized, content-based, collaborative-filtering, and hybrid approaches using ranking-based evaluation metrics.
+V1 is a **content-based** anime recommendation system. Given an anime title as input, it returns the top-N most similar anime based on item metadata and text—not collaborative user ratings.
 
-**Current goal:** a user enters an anime they like, and the system returns 5 anime it predicts they may like.
-
-## Project Status
-
-| # | Stage | Status |
-|---|-------|--------|
-| 1 | Exploratory data analysis | Done: `notebooks/01_eda.ipynb` |
-| 2 | Data cleaning | Done: `notebooks/02_data_cleaning.ipynb` |
-| 3 | Genre-only content-based baseline | Done: `notebooks/03_content_based.ipynb` |
-| 4 | Synopsis / NLP content-based model | TF-IDF experiment done (in `03_content_based.ipynb`); combining with genre is the next hypothesis |
-| 5 | Collaborative filtering | Planned |
-| 6 | Matrix factorization | Planned |
-| 7 | Hybrid recommender / cold-start analysis | Planned |
-| 8 | Evaluation, prototype, README, deployment | Planned |
+- **Input:** Anime title (matched case-insensitively via `Name` / `English name`)
+- **Output:** Top-N recommendations with `Name`, `Genres`, `Rating`, `Genre Similarity`, `Synopsis Similarity`, and `Combined Similarity`
+- **Feature representations:**
+  - Genres: comma-separated labels encoded with `MultiLabelBinarizer` (multi-hot vectors, cast to `float64` for cosine similarity)
+  - Synopses: `TfidfVectorizer(stop_words="english")` (lexical bag-of-words TF-IDF weights)
+- **Similarity & fusion:** Cosine similarity on each signal separately, combined via late fusion:
+  `Combined Similarity = alpha * Genre Similarity + (1 - alpha) * Synopsis Similarity`
+- **V1 weight decision:** `alpha = 0.25` (25% genre, 75% synopsis). This is a **heuristic V1 choice** based on qualitative sensitivity testing (`0, 0.25, 0.50, 0.75, 1.0`), not a mathematically or empirically optimal weight.
 
 ## Project Structure
 
-```
+```text
 anime-recommendation-system/
-├── data/                       # datasets (not tracked by Git, see below)
+├── data/                        # datasets (not tracked by Git)
 ├── notebooks/
-│   ├── 01_eda.ipynb            # explore the raw data
-│   ├── 02_data_cleaning.ipynb  # raw CSV -> data/cleaned_anime.csv
-│   └── 03_content_based.ipynb  # genre-only cosine-similarity baseline
+│   ├── 01_eda.ipynb             # raw dataset exploration
+│   ├── 02_data_cleaning.ipynb   # raw CSV -> data/cleaned_anime.csv
+│   └── 03_content_based.ipynb   # V1 experiments, alpha sensitivity, and findings
 ├── src/
-│   └── recommender.py          # title lookup + top-N genre recommender
+│   └── recommender.py           # title lookup, baselines, and recommend_combined()
 ├── README.md
 ├── requirements.txt
 └── .gitignore
 ```
 
-## How to Run
+## Basic Usage
 
-1. Create a virtual environment and install the dependencies:
-   ```
-   python -m venv .venv
-   source .venv/bin/activate
-   pip install -r requirements.txt
-   ```
-   (`appnope` in `requirements.txt` is macOS-only; remove that line on Linux/Windows.)
-2. Put the raw dataset at `data/anime-dataset-2023.csv`.
-3. Open the notebooks in `notebooks/` and run them **in order** (01, 02, 03). Notebook 02 creates `data/cleaned_anime.csv`, which notebook 03 loads.
+```python
+import sys
+import pandas as pd
 
-The notebooks use relative paths such as `../data/`, so launch Jupyter from the repository root or the `notebooks/` folder.
+sys.path.append("src")
+from recommender import build_combined_artifacts, recommend_combined
 
-## Findings So Far
+df = pd.read_csv("data/cleaned_anime.csv")
+combined_df, genre_matrix, synopsis_matrix, _, _ = build_combined_artifacts(df)
 
-- Missing values in the raw data are stored as the text `"UNKNOWN"`, not as NaN (about 20% of anime have no genres, about 37% have no score).
-- The genre-only baseline finds anime with overlapping genre labels, but ~20,000 anime share only ~1,000 distinct genre vectors. Many anime tie at similarity 1.0 despite having very different stories.
-- A synopsis-only TF-IDF experiment captures story vocabulary, but it measures shared *words*, not meaning, and can be fooled by coincidental overlap (e.g. the word "light"). About 18% of anime also have only a placeholder synopsis.
-- Next hypothesis: does combining genre similarity with synopsis similarity beat either signal alone?
+recs = recommend_combined(
+    "Death Note",
+    alpha=0.25,
+    n=5,
+    combined_df=combined_df,
+    genre_matrix=genre_matrix,
+    synopsis_matrix=synopsis_matrix,
+)
+print(recs)
+```
+
+## Known Limitations (V1)
+
+- **Franchise dominance:** Sequels, movies, OVAs, and recaps (for example, *Bleach* entries) naturally share genres and synopsis vocabulary and can crowd out discovery.
+- **No semantic understanding:** TF-IDF measures lexical overlap, not meaning; coincidental shared words (such as `"light"`) can inflate similarity.
+- **Coarse genre signal & ties:** ~19,976 anime with genres/synopses collapse into ~1,005 distinct genre vectors (~21 labels), producing ties and larger score spreads than TF-IDF.
+- **Score-scale mismatch in late fusion:** Equal numerical weights do not guarantee equal practical influence because genre and synopsis similarity distributions differ.
+- **Missing/placeholder coverage:** Titles missing genres or synopses (including `"No description available for this anime."`) are excluded from the aligned V1 set or match other placeholders.
+- **Scope boundaries:** V1 does **not** provide collaborative personalization, semantic embeddings, optimal ranking performance, production readiness, or a solved cold-start problem.
+
+## Next Milestone
+
+Build a **testable prototype** on top of the V1 `recommend_combined()` interface (no new ML models, collaborative filtering, or deployment work required for V1).
