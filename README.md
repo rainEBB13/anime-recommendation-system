@@ -8,7 +8,7 @@ A content-based anime recommendation system that takes an anime you like and rec
 
 Choose an anime you like and the system will return five recommendations with cover art, ratings, genres, and similarity scores.
 
-![Anime Recommendation System Demo](assets/demo.png)
+![Anime Recommendation System Demo](assets/anime_demo2.png)
 
 ## Overview
 
