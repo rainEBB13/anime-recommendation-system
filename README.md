@@ -4,7 +4,7 @@ A content-based anime recommendation system that takes an anime you like and rec
 
 ## Live Demo
 
-**[Try the Anime Recommendation System →](https://rainebb13-anime-recommendation-system-app-zjrfvv.streamlit.app/)**
+**[Try the Anime Recommendation System →](https://anime-recommendation-system-r.streamlit.app/)**
 
 Choose an anime you like and the system will return five recommendations with cover art, ratings, genres, and similarity scores.
 
@@ -339,4 +339,4 @@ Potential V2 improvements include:
 
 The current system provides an end-to-end pipeline from data exploration and preprocessing through feature engineering, recommendation modeling, sensitivity analysis, reusable inference logic, and a deployed interactive application.
 
-**[Try the live demo →](https://rainebb13-anime-recommendation-system-app-zjrfvv.streamlit.app/)**
+**[Try the live demo →](https://anime-recommendation-system-r.streamlit.app/)**
