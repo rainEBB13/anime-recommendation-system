@@ -58,19 +58,33 @@ if st.button("Get recommendations", type="primary"):
         st.subheader(f"Because you liked {selected_anime}")
 
         for rank, row in recommendations.iterrows():
-            rating = (
-                f"{row['Rating']:.2f}"
-                if pd.notna(row["Rating"])
-                else "Not rated"
-            )
-
-            st.markdown(f"### {rank + 1}. {row['Name']}")
-            st.write(f"**Genres:** {row['Genres']}")
-            st.write(f"**Rating:** {rating}")
-            st.write(
-                f"**Match:** {row['Combined Similarity']:.1%}"
-            )
             st.divider()
+
+            image_col, info_col = st.columns([1, 3])
+
+            with image_col:
+                if pd.notna(row["Image URL"]):
+                    st.image(
+                        row["Image URL"],
+                        use_container_width=True,
+                    )
+
+            with info_col:
+                st.subheader(f"{rank + 1}. {row['Name']}")
+
+                rating = (
+                    f"{row['Rating']:.2f}"
+                    if pd.notna(row["Rating"])
+                    else "Not rated"
+                )
+
+                st.write(f"⭐ **Rating:** {rating}")
+                st.write(f"🎭 **Genres:** {row['Genres']}")
+                st.write(
+                    f"🎯 **Match:** "
+                    f"{row['Combined Similarity']:.1%}"
+                )
+
 
 st.caption(
     "V1 content-based recommender using genre similarity "

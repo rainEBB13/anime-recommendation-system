@@ -253,7 +253,9 @@ def recommend_combined(
 
     top_positions = np.argsort(-ranking_scores, kind="stable")[:n]
 
-    results = combined_df.iloc[top_positions][["Name", "Genres", "Rating"]].copy()
+    results = combined_df.iloc[top_positions][
+    ["Name", "Genres", "Rating", "Image URL"]
+].copy()
     results["Genre Similarity"] = genre_scores[top_positions]
     results["Synopsis Similarity"] = synopsis_scores[top_positions]
     results["Combined Similarity"] = combined_scores[top_positions]
